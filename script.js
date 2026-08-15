@@ -4,6 +4,7 @@ const menuButton = document.querySelector("[data-menu-button]");
 const menuClose = document.querySelector("[data-menu-close]");
 const form = document.querySelector("[data-project-form]");
 const formNote = document.querySelector("[data-form-note]");
+const formEmail = form?.dataset.formEmail || "sitessysol@gmail.com";
 const cursorGlow = document.querySelector(".cursor-glow");
 const heroScene = document.querySelector("[data-hero-scene]");
 const parallaxItems = document.querySelectorAll("[data-parallax]");
@@ -178,6 +179,14 @@ form?.addEventListener("submit", async (event) => {
   const submitButton = form.querySelector('button[type="submit"]');
   if (submitButton?.disabled) return;
 
+  const formData = new FormData(form);
+  const payload = {
+    name: (formData.get("name") || "").toString().trim(),
+    contact: (formData.get("contact") || "").toString().trim(),
+    type: (formData.get("type") || "").toString().trim(),
+    message: (formData.get("message") || "").toString().trim(),
+  };
+
   const originalButtonText = submitButton?.textContent;
   if (submitButton) {
     submitButton.disabled = true;
@@ -187,13 +196,22 @@ form?.addEventListener("submit", async (event) => {
   if (formNote) formNote.textContent = "Sending your project brief…";
 
   try {
-    const response = await fetch("/", {
+    const response = await fetch(`https://formsubmit.co/ajax/${formEmail}`, {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams(new FormData(form)).toString(),
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        ...payload,
+        _subject: `Project brief from ${payload.name || "new inquiry"}`,
+      }),
     });
 
-    if (!response.ok) throw new Error("Form submission failed");
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(errorText || "Form submission failed");
+    }
 
     form.reset();
     if (formNote) {
@@ -201,7 +219,7 @@ form?.addEventListener("submit", async (event) => {
     }
   } catch (error) {
     if (formNote) {
-      formNote.textContent = "We couldn't send your project brief. Please try again in a moment.";
+      formNote.textContent = "We couldn't send your project brief right now. Please try again in a moment or email sitessysol@gmail.com directly.";
     }
   } finally {
     if (submitButton) {
