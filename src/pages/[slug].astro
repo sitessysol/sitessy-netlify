@@ -1,16 +1,56 @@
 ---
-import Layout from '../Layout.astro'
-import {services,projects,articles} from '../content'
-export function getStaticPaths(){
-return [...services,...projects,...articles].map(data=>({params:{slug:data[1]},props:{data}}))
+import Layout from "../Layout.astro";
+import { services, projects, articles } from "../content";
+export function getStaticPaths() {
+  return [...services, ...projects, ...articles].map((data) => ({
+    params: { slug: data[1] },
+    props: { data },
+  }));
 }
-const {data}=Astro.props
-const [name,slug,a,b,c,d,e,alt]=data
-const service=services.some(s=>s[1]===slug)
+const { data } = Astro.props;
+const [name, slug, a, b, c, d, e, alt] = data;
+const service = services.some((s) => s[1] === slug);
 ---
-<Layout title={name} description={alt?c:b}>
-<article class="wrap">
-<a href={alt?'/#work':service?'/#services':'/#insights'}>← {alt?'Selected work':service?'Services':'Insights'}</a>
-<h1>{name}</h1>
-{alt?<><small>Concept study / {a} / {b}</small><p class="lead">{c}</p><img class="wide" src={'/'+slug+'.webp'} alt={alt}/><h3>The challenge</h3><p>{d}</p><h3>The design</h3><p>{e}</p><a class="text" href={slug==='forma'?'/orris/':'/forma/'}>Next concept ↗</a></>:service?<><div class="lead">{a}</div><p>{b}</p><h3>What’s included</h3>{c.split('|').map(t=><div class="row">{t}</div>)}<a class="btn lime" href={'/contact/?service='+slug}>Request a quote ↗</a></>:data.slice(2).map((t,i)=>i%2?<p>{t}</p>:<h3>{t}</h3>)}
-</article></Layout>
+
+<Layout title={name} description={alt ? c : b}>
+  <article class="wrap">
+    <a href={alt ? "/#work" : service ? "/#services" : "/#insights"}>
+      ← {alt ? "Selected work" : service ? "Services" : "Insights"}
+    </a>
+    <h1>{name}</h1>
+    {alt ? (
+      <>
+        <small>
+          Concept study / {a} / {b}
+        </small>
+        <p class="lead">{c}</p>
+        <img class="wide" src={"/" + slug + ".webp"} alt={alt} />
+        <h3>The challenge</h3>
+        <p>{d}</p>
+        <h3>The design</h3>
+        <p>{e}</p>
+        <a class="text" href={slug === "forma" ? "/orris/" : "/forma/"}>
+          Next concept ↗
+        </a>
+      </>
+    ) : service ? (
+      <>
+        <div class="lead">{a}</div>
+        <p data-copy={name}>{b}</p>
+        <h3>What’s included</h3>
+        {c.split("|").map((t) => (
+          <div class="row">{t}</div>
+        ))}
+        <a class="btn lime" href={"/contact/?service=" + slug}>
+          Request a quote ↗
+        </a>
+      </>
+    ) : (
+      data
+        .slice(2)
+        .map((t, i) =>
+          i % 2 ? <p data-copy={data[i + 1]}>{t}</p> : <h3>{t}</h3>,
+        )
+    )}
+  </article>
+</Layout>

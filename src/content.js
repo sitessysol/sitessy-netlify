@@ -1,16 +1,88 @@
 export const services = [
-['Web development','web-development','A website that makes the next step obvious.','We map the questions your visitors ask, then design pages around the answers. From the first headline to the confirmation email, each step has a purpose.','Site map and content plan|Responsive development|Launch and handover'],
-['E-commerce','ecommerce','Make choosing the right product easier.','We organize collections around how customers shop, build clear product pages and test the path from the first visit to checkout.','Store architecture|Product and collection templates|Checkout integration'],
-['UI & UX design','product-design','Test the tricky parts before you build.','We turn a complex task into a clickable prototype. Your team can try the happy path, empty states and recovery from mistakes before development.','User flows|Interactive prototypes|Component library'],
-['Brand identity','branding','A recognizable identity across every screen.','We explore visual directions with you, then test the strongest one on a homepage, a social post and a small mobile screen.','Art direction|Logo and typography|Brand guidelines'],
-['SEO & marketing','seo','Help people find the right page.','We pair search intent with useful landing pages and fix crawling, metadata and performance issues that make them hard to discover.','Technical audit|Keyword and content map|Measurement plan'],
-['AI automation','automation','Give repetitive work a shorter route.','We map a manual workflow, connect the tools you already use and introduce review points wherever a person needs to make the call.','Workflow mapping|API integrations|Testing and handover']
-]
-export const projects=[
-['Forma','forma','Architecture','Web design','A quiet home for a growing architecture practice.','Architects need to show scale and materials without burying visitors in drawings. This concept opens with a single building and lets visitors move from a full exterior to construction details.','A compact index groups buildings by use. Each project pairs photography with its location, materials and floor area, followed by an inquiry link.','Concrete home among pine trees'],
-['Orris','orris','Fragrance','E-commerce','An online counter for discovering fragrance.','Buying a perfume online means imagining something you cannot smell. The concept starts with a visual mood, then translates each fragrance into a short list of familiar notes.','Visitors can compare scent families, choose a sample or a full bottle, and check delivery details before adding anything to their bag.','Amber fragrance bottles against orange']
-]
-export const articles=[
-['What to put in a website brief','website-brief','Start with one action','Choose the single thing a visitor should do after reading your homepage. For a studio, it could be sharing a floor plan. For a store, it might be ordering a sample. That decision shapes navigation, imagery and copy.','List what already exists','Collect your logo files, photographs, testimonials with permission, domain details and current page list. Mark each item as ready, missing or due for an update.','Define the finish line','Include your deadline, budget range and who can approve work. Agree on how you will check the result, such as a completed inquiry arriving in the right inbox.'],
-['Which workflow should you automate first?','first-automation','Track a week of repetition','Write down every time you copy details between two systems. Include how long it takes and what happens when a field is wrong. Start with a frequent, reversible task.','Keep decisions visible','A form can create a draft record and flag missing fields. Let a person approve the quote or decide how to respond to an unusual request.','Test the exceptions','Try a duplicate email, a missing phone number and an unavailable CRM. Make sure someone can find the original request and retry safely.']
-]
+  [
+    "Web development",
+    "web-development",
+    "A website that makes the next step obvious.",
+    "We map the questions your visitors ask, then design pages around the answers. From the first headline to the confirmation email, each step has a purpose.",
+    "Site map and content plan|Responsive development|Launch and handover",
+  ],
+  [
+    "E-commerce",
+    "ecommerce",
+    "Make choosing the right product easier.",
+    "We organize collections around how customers shop, build clear product pages and test the path from the first visit to checkout.",
+    "Store architecture|Product and collection templates|Checkout integration",
+  ],
+  [
+    "UI & UX design",
+    "product-design",
+    "Test the tricky parts before you build.",
+    "We turn a complex task into a clickable prototype. Your team can try the happy path, empty states and recovery from mistakes before development.",
+    "User flows|Interactive prototypes|Component library",
+  ],
+  [
+    "Brand identity",
+    "branding",
+    "A recognizable identity across every screen.",
+    "We explore visual directions with you, then test the strongest one on a homepage, a social post and a small mobile screen.",
+    "Art direction|Logo and typography|Brand guidelines",
+  ],
+  [
+    "SEO & marketing",
+    "seo",
+    "Help people find the right page.",
+    "We pair search intent with useful landing pages and fix crawling, metadata and performance issues that make them hard to discover.",
+    "Technical audit|Keyword and content map|Measurement plan",
+  ],
+  [
+    "AI automation",
+    "automation",
+    "Give repetitive work a shorter route.",
+    "We map a manual workflow, connect the tools you already use and introduce review points wherever a person needs to make the call.",
+    "Workflow mapping|API integrations|Testing and handover",
+  ],
+];
+export const projects = [
+  [
+    "Forma",
+    "forma",
+    "Architecture",
+    "Web design",
+    "A quiet home for a growing architecture practice.",
+    "Architects need to show scale and materials without burying visitors in drawings. This concept opens with a single building and lets visitors move from a full exterior to construction details.",
+    "A compact index groups buildings by use. Each project pairs photography with its location, materials and floor area, followed by an inquiry link.",
+    "Concrete home among pine trees",
+  ],
+  [
+    "Orris",
+    "orris",
+    "Fragrance",
+    "E-commerce",
+    "An online counter for discovering fragrance.",
+    "Buying a perfume online means imagining something you cannot smell. The concept starts with a visual mood, then translates each fragrance into a short list of familiar notes.",
+    "Visitors can compare scent families, choose a sample or a full bottle, and check delivery details before adding anything to their bag.",
+    "Amber fragrance bottles against orange",
+  ],
+];
+export const articles = [
+  [
+    "What to put in a website brief",
+    "website-brief",
+    "Start with one action",
+    "Choose the single thing a visitor should do after reading your homepage. For a studio, it could be sharing a floor plan. For a store, it might be ordering a sample. That decision shapes navigation, imagery and copy.",
+    "List what already exists",
+    "Collect your logo files, photographs, testimonials with permission, domain details and current page list. Mark each item as ready, missing or due for an update.",
+    "Define the finish line",
+    "Include your deadline, budget range and who can approve work. Agree on how you will check the result, such as a completed inquiry arriving in the right inbox.",
+  ],
+  [
+    "Which workflow should you automate first?",
+    "first-automation",
+    "Track a week of repetition",
+    "Write down every time you copy details between two systems. Include how long it takes and what happens when a field is wrong. Start with a frequent, reversible task.",
+    "Keep decisions visible",
+    "A form can create a draft record and flag missing fields. Let a person approve the quote or decide how to respond to an unusual request.",
+    "Test the exceptions",
+    "Try a duplicate email, a missing phone number and an unavailable CRM. Make sure someone can find the original request and retry safely.",
+  ],
+];

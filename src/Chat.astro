@@ -1,0 +1,119 @@
+<aside id="helper">
+  <div id="panel" hidden>
+    <button aria-label="Close chat" id="dismiss">
+      ×
+    </button>
+    <strong>Sitessy guide</strong>
+    <p>Choose a topic or ask about a project.</p>
+    <div id="questions">
+      {["Services", "Pricing", "Book a call", "Portfolio", "Email"].map((q) => (
+        <button>{q}</button>
+      ))}
+    </div>
+    <div id="answer" role="status"></div>
+    <form id="ask">
+      <input
+        aria-label="Ask Sitessy"
+        placeholder="Type your question"
+        required
+        maxlength="180"
+      />
+      <button>Ask ↗</button>
+    </form>
+  </div>
+  <button
+    id="toggle"
+    class="btn black"
+    aria-expanded="false"
+    aria-controls="panel"
+  >
+    Chat ↗
+  </button>
+</aside>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>("#toggle")!;
+  const panel = document.querySelector<HTMLElement>("#panel")!;
+  const input = document.querySelector<HTMLInputElement>("#ask input")!;
+  function open(on: boolean) {
+    panel.hidden = !on;
+    toggle.setAttribute("aria-expanded", String(on));
+    (on ? input : toggle).focus({ preventScroll: true });
+  }
+  toggle.onclick = () => open(panel.hidden);
+  document
+    .querySelector("#dismiss")!
+    .addEventListener("click", () => open(false));
+  panel.onkeydown = (e) => {
+    if (e.key === "Escape") open(false);
+  };
+  const topics = [
+    [
+      /price|pricing|cost|budget|quote|how much/,
+      "Pricing depends on pages, integrations and content. Send a brief for a tailored quote.",
+      "Request pricing",
+      "/contact/",
+    ],
+    [
+      /book|call|meet|schedule|appointment/,
+      "Select an open 30-minute slot on the inquiry form. If none are available, email us for a time.",
+      "See availability",
+      "/contact/#booking",
+    ],
+    [
+      /portfolio|work|example|client/,
+      "Explore projects from our GitHub portfolio, including retail and hospitality websites.",
+      "Selected work",
+      "/#work",
+    ],
+    [
+      /store|shop|commerce/,
+      "We build online stores with product collections and checkout integrations.",
+      "Explore stores",
+      "/ecommerce/",
+    ],
+    [
+      /automation|chatbot|\bai\b/,
+      "We connect tools and automate repetitive tasks with human review steps.",
+      "Explore automation",
+      "/automation/",
+    ],
+    [
+      /service|design|website|develop|brand|seo/,
+      "Our services include websites, e-commerce, product design, branding, SEO and automation.",
+      "Our services",
+      "/#services",
+    ],
+    [
+      /contact|email|phone|human|team/,
+      "Email sitessysol@gmail.com or call +91 63697 14369.",
+      "Email Sitessy",
+      "mailto:sitessysol@gmail.com",
+    ],
+  ] as const;
+  function answer(q: string) {
+    const [, text, label, href] = topics.find(([r]) =>
+      r.test(q.toLowerCase()),
+    ) || [
+      null,
+      "I can help with services, pricing and booking. For other questions, contact our team.",
+      "Contact Sitessy",
+      "/contact/",
+    ];
+    const a = document.createElement("a");
+    a.href = href;
+    a.textContent = label + " ↗";
+    a.className = "text";
+    a.onclick = () => open(false);
+    document
+      .querySelector("#answer")!
+      .replaceChildren(text, document.createElement("br"), a);
+  }
+  panel
+    .querySelectorAll("#questions button")
+    .forEach((b) => b.addEventListener("click", () => answer(b.textContent!)));
+  panel.querySelector("form")!.onsubmit = (e) => {
+    e.preventDefault();
+    answer(input.value);
+    input.value = "";
+  };
+</script>

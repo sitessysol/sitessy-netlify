@@ -1,0 +1,233 @@
+---
+import Layout from "../Layout.astro";
+import { defaults } from "../editor";
+---
+
+<Layout title="Studio desk">
+  <section class="wrap desk">
+    <small>Private workspace</small>
+    <h2>
+      Studio <em>desk</em>
+    </h2>
+    <form id="login">
+      <label>
+        Studio access key
+        <input type="password" required autocomplete="current-password" />
+      </label>
+      <button class="btn black">Open workspace ↗</button>
+    </form>
+    <p role="status"></p>
+    <div hidden id="workspace">
+      <button id="logout" class="text">
+        Sign out
+      </button>
+      <details>
+        <summary>Website content</summary>
+        <form id="editor">
+          <label>
+            Section
+            <select name="key">
+              {Object.keys(defaults).map((key) => (
+                <option>{key}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Website copy
+            <textarea name="body" rows="5" maxlength="1500" required></textarea>
+          </label>
+          <button class="btn lime">Publish text ↗</button>
+        </form>
+      </details>
+      <h3>Inquiries & calls</h3>
+      <label>
+        Search by name, email or project
+        <input type="search" id="filter" />
+      </label>
+      <div id="leads"></div>
+    </div>
+  </section>
+  <template id="card">
+    <details>
+      <summary></summary>
+      <p class="info"></p>
+      <label>
+        Stage
+        <select>
+          <option>New</option>
+          <option>Contacted</option>
+          <option>Proposal</option>
+          <option>Won</option>
+          <option>Lost</option>
+        </select>
+      </label>
+      <label>
+        Private notes<textarea maxlength="4000"></textarea>
+      </label>
+      <button class="btn lime" data-op="edit">
+        Save changes
+      </button>
+      <button class="text" data-op="cancel">
+        Cancel call
+      </button>
+      <button class="text" data-op="retry">
+        Retry failed mail
+      </button>
+      <button class="text" data-op="delete">
+        Delete inquiry
+      </button>
+    </details>
+  </template>
+  <style>
+    .desk {
+      max-width: 900px;
+      min-height: 80vh;
+    }
+    button,
+    h3 {
+      margin: 24px 18px 12px 0;
+    }
+    .info {
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+    summary {
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <script>
+    import { defaults } from "../editor";
+    const login = document.querySelector<HTMLFormElement>("#login")!,
+      workspace = document.querySelector<HTMLElement>("#workspace")!,
+      status = document.querySelector<HTMLElement>("[role=status]")!,
+      editor = document.querySelector<HTMLFormElement>("#editor")!,
+      filter = document.querySelector<HTMLInputElement>("#filter")!;
+    const field = editor.querySelector("select")!,
+      body = editor.querySelector("textarea")!;
+    let token = "",
+      copy = { ...defaults };
+    function load() {
+      body.value = copy[field.value];
+    }
+    field.onchange = load;
+    async function api(op: string, data = {}) {
+      const r = await fetch("/.netlify/functions/studio?op=" + op, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + token,
+        },
+        body: JSON.stringify(data),
+      });
+      if (!r.headers.get("content-type")?.includes("application/json"))
+        throw Error("Workspace unavailable. Please retry.");
+      const result = await r.json();
+      if (!r.ok) throw Error(result.error);
+      return result;
+    }
+    async function refresh() {
+      const data = await api("dashboard");
+      login.hidden = true;
+      workspace.hidden = false;
+      status.textContent = data.mailReady
+        ? "Mail enabled"
+        : "Mail pending setup. Notifications are queued.";
+      for (const row of data.content) copy[row.key] = row.body;
+      load();
+      const leads = document.querySelector("#leads")!;
+      leads.replaceChildren(data.leads.length ? "" : "No inquiries yet.");
+      for (const l of data.leads) {
+        const card = document
+          .querySelector<HTMLTemplateElement>("#card")!
+          .content.firstElementChild!.cloneNode(true) as HTMLElement;
+        const time = (date: string) =>
+          new Date(date).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) +
+          " IST";
+        card.querySelector("summary")!.textContent = [
+          l.name,
+          l.stage,
+          l.slot ? (l.cancelled ? "Cancelled" : time(l.slot)) : l.service,
+        ].join(" · ");
+        card.querySelector(".info")!.textContent = [
+          time(l.created),
+          l.email,
+          l.service,
+          l.message,
+          l.mail,
+        ].join("\n");
+        const stage = card.querySelector("select")!,
+          notes = card.querySelector("textarea")!;
+        stage.value = l.stage;
+        notes.value = l.notes;
+        card.querySelectorAll("button").forEach((button) => {
+          const op = button.dataset.op!;
+          const active =
+            l.slot && !l.cancelled && new Date(l.slot).getTime() > Date.now();
+          button.hidden = Boolean(
+            (op === "cancel" && !active) ||
+            (op === "delete" && active) ||
+            (op === "retry" && !l.mail.includes("failed")),
+          );
+          button.onclick = async () => {
+            if (
+              ["cancel", "delete"].includes(op) &&
+              !confirm(button.textContent + "?")
+            )
+              return;
+            try {
+              await api(op, {
+                id: l.id,
+                stage: stage.value,
+                notes: notes.value,
+              });
+              await refresh();
+            } catch (e) {
+              alert(e.message);
+            }
+          };
+        });
+        leads.append(card);
+      }
+      filter.dispatchEvent(new Event("input"));
+    }
+    filter.oninput = () =>
+      document
+        .querySelectorAll<HTMLElement>("#leads details")
+        .forEach(
+          (el) =>
+            (el.hidden = !el
+              .textContent!.toLowerCase()
+              .includes(filter.value.toLowerCase())),
+        );
+    login.onsubmit = async (e) => {
+      e.preventDefault();
+      token = login.querySelector("input")!.value;
+      login.reset();
+      try {
+        await refresh();
+      } catch (e) {
+        status.textContent = e.message;
+      }
+    };
+    editor.onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await api("publish", { key: field.value, body: body.value });
+        copy[field.value] = body.value;
+        status.textContent =
+          "Published. Reload the website to see your update.";
+      } catch (e) {
+        status.textContent = e.message;
+      }
+    };
+    document
+      .querySelector("#logout")!
+      .addEventListener("click", () => location.reload());
+    window.addEventListener("pagehide", () => {
+      token = "";
+      workspace.hidden = true;
+      document.querySelector("#leads")!.replaceChildren();
+      login.hidden = false;
+    });
+  </script>
+</Layout>

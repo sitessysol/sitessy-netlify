@@ -1,38 +1,130 @@
 ---
-import './style.css'
-const {title,description="Sitessy is an independent digital studio in India building websites, e-commerce experiences and AI workflows."}=Astro.props
+import "./style.css";
+import Chat from "./Chat.astro";
+const {
+  title,
+  description = "Sitessy is an independent digital studio in India building websites, e-commerce experiences and AI workflows.",
+} = Astro.props;
 ---
+
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>{title} · Sitessy</title><meta name="description" content={description}/>
-<link rel="canonical" href={new URL(Astro.url.pathname,'https://sitessy.in')}/>
-<link rel="icon" href="/mark.svg"/>
-<meta property="og:title" content={title+' · Sitessy'}/><meta property="og:description" content={description}/><meta property="og:image" content="https://sitessy.in/sculpture.webp"/>
-</head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="wrap"><a class="brand" href="/"><img width="25" height="35" src="/mark.svg" alt=""/>Sitessy</a>
-<nav id="links" aria-label="Primary">{['Work','Services','Studio','Insights'].map(label=><a href={'/#'+label.toLowerCase()}>{label}</a>)}</nav>
-<a class="btn black" href="/contact/">Let's talk <span>↗</span></a>
-<button class="menu" aria-expanded="false" aria-controls="links">Menu</button>
-</header>
-<main id="main"><slot/></main>
-<footer><div class="wrap">
-{Astro.url.pathname!='/contact/' && <a class="big" href="/contact/">Let’s build <em>together.</em> <span>↗</span></a>}
-<div class="foot"><a href="mailto:sitessysol@gmail.com">sitessysol@gmail.com</a>
-<a href="tel:+916369714369">+91 63697 14369</a><a href="https://www.instagram.com/sitessysol">Instagram ↗</a><a href="https://www.linkedin.com/in/sitessy-sol">LinkedIn ↗</a><a href="/privacy/">Privacy</a><small>© {new Date().getFullYear()} Sitessy</small></div>
-</div></footer>
-<script>
-const menu=document.querySelector('.menu')!
-function toggle(open:boolean){
- menu.setAttribute('aria-expanded',String(open))
- menu.textContent=open?'Close':'Menu'
- document.querySelector('nav')!.classList.toggle('open',open)
-}
-menu.addEventListener('click',()=>toggle(menu.getAttribute('aria-expanded')!='true'))
-document.querySelector('nav')!.addEventListener('click',()=>toggle(false))
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){toggle(false);(menu as HTMLElement).focus()}})
-</script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    {Astro.url.pathname.startsWith("/admin") && (
+      <meta name="robots" content="noindex,nofollow" />
+    )}
+    <title>{title} · Sitessy</title>
+    <meta name="description" content={description} />
+    <link
+      rel="canonical"
+      href={new URL(Astro.url.pathname, "https://sitessy.in")}
+    />
+    <link rel="icon" href="/mark.svg" />
+    <meta property="og:title" content={title + " · Sitessy"} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content="https://sitessy.in/sculpture.webp" />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header class="wrap">
+      <a class="brand" href="/">
+        <img width="25" height="35" src="/mark.svg" alt="" />
+        Sitessy
+      </a>
+      <nav id="links" aria-label="Primary">
+        {["Work", "Services", "Studio", "Insights"].map((label) => (
+          <a href={"/#" + label.toLowerCase()}>{label}</a>
+        ))}
+      </nav>
+      <a class="btn black" href="/contact/">
+        Let's talk <span>↗</span>
+      </a>
+      <button class="menu" aria-expanded="false" aria-controls="links">
+        Menu
+      </button>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    {!Astro.url.pathname.startsWith("/admin") && <Chat />}
+    <script>
+      if (document.querySelector("[data-copy],#booking")) {
+        fetch("/.netlify/functions/studio?op=public")
+          .then((r) => r.json())
+          .then(({ content, slots }) => {
+            document
+              .querySelectorAll<HTMLElement>("[data-copy]")
+              .forEach((node) => {
+                const value = content?.[node.dataset.copy!];
+                if (value) node.textContent = value;
+              });
+            const select =
+              document.querySelector<HTMLSelectElement>("[name=slot]");
+            if (select && slots?.length) {
+              for (const t of slots)
+                select.add(
+                  new Option(
+                    new Date(t).toLocaleString("en-IN", {
+                      timeZone: "Asia/Kolkata",
+                      weekday: "short",
+                      day: "numeric",
+                      month: "short",
+                      hour: "numeric",
+                      minute: "2-digit",
+                    }) + " IST",
+                    t,
+                  ),
+                );
+              document.querySelector("#availability")!.textContent =
+                "30 minutes · Call +91 63697 14369 at the booked time.";
+            }
+          })
+          .catch(() => {});
+      }
+    </script>
+    <footer>
+      <div class="wrap">
+        {Astro.url.pathname != "/contact/" && (
+          <a class="big" href="/contact/">
+            Let’s build <em>together.</em> <span>↗</span>
+          </a>
+        )}
+        <div class="foot">
+          <a href="mailto:sitessysol@gmail.com">sitessysol@gmail.com</a>
+          <a href="tel:+916369714369">+91 63697 14369</a>
+          <a href="https://www.instagram.com/sitessysol">Instagram ↗</a>
+          <a href="https://www.linkedin.com/in/sitessy-sol">LinkedIn ↗</a>
+          <a href="/privacy/">Privacy</a>
+          <small>© {new Date().getFullYear()} Sitessy</small>
+        </div>
+      </div>
+    </footer>
+    <script>
+      const menu = document.querySelector(".menu")!;
+      function toggle(open: boolean) {
+        menu.setAttribute("aria-expanded", String(open));
+        menu.textContent = open ? "Close" : "Menu";
+        document.querySelector("nav")!.classList.toggle("open", open);
+      }
+      menu.addEventListener("click", () =>
+        toggle(menu.getAttribute("aria-expanded") != "true"),
+      );
+      document
+        .querySelector("nav")!
+        .addEventListener("click", () => toggle(false));
+      document.addEventListener("keydown", (e) => {
+        if (
+          e.key === "Escape" &&
+          menu.getAttribute("aria-expanded") === "true"
+        ) {
+          toggle(false);
+          (menu as HTMLElement).focus();
+        }
+      });
+    </script>
+  </body>
+</html>
