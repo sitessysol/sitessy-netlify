@@ -73,6 +73,7 @@ let pointerTicking = false;
 let latestPointer = { x: window.innerWidth / 2, y: 0 };
 
 const updatePointerMotion = () => {
+  pointerTicking = false;
   const { x: clientX, y: clientY } = latestPointer;
 
   if (cursorGlow) {
@@ -87,7 +88,6 @@ const updatePointerMotion = () => {
   const y = ((clientY - bounds.top) / bounds.height - 0.5) * 30;
   heroScene.style.setProperty("--pointer-x", `${x.toFixed(2)}px`);
   heroScene.style.setProperty("--pointer-y", `${y.toFixed(2)}px`);
-  pointerTicking = false;
 };
 
 if (finePointer.matches) {
@@ -211,6 +211,11 @@ form?.addEventListener("submit", async (event) => {
     if (!response.ok) {
       const errorText = await response.text();
       throw new Error(errorText || "Form submission failed");
+    }
+
+    const result = await response.json();
+    if (String(result.success) !== "true") {
+      throw new Error("Submission was not confirmed");
     }
 
     form.reset();
