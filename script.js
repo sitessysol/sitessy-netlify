@@ -4,7 +4,7 @@ const menuButton = document.querySelector("[data-menu-button]");
 const menuClose = document.querySelector("[data-menu-close]");
 const form = document.querySelector("[data-project-form]");
 const formNote = document.querySelector("[data-form-note]");
-const formEmail = form?.dataset.formEmail || "sitessysol@gmail.com";
+const pageRegions = document.querySelectorAll("header, main, footer");
 const cursorGlow = document.querySelector(".cursor-glow");
 const heroScene = document.querySelector("[data-hero-scene]");
 const parallaxItems = document.querySelectorAll("[data-parallax]");
@@ -35,7 +35,8 @@ const closeMenu = () => {
   menu.setAttribute("aria-hidden", "true");
   menu.inert = true;
   menuButton.setAttribute("aria-expanded", "false");
-  menuButton.focus({ preventScroll: true });
+  pageRegions.forEach(region => region.inert = false);
+  if (menuButton.offsetWidth) menuButton.focus({ preventScroll: true });
 };
 
 const openMenu = () => {
@@ -43,10 +44,15 @@ const openMenu = () => {
   document.body.classList.add("menu-open");
   menu.classList.add("is-open");
   menu.setAttribute("aria-hidden", "false");
+  pageRegions.forEach(region => region.inert = true);
   menu.inert = false;
   menuButton.setAttribute("aria-expanded", "true");
   menuClose?.focus({ preventScroll: true });
 };
+
+window.matchMedia("(max-width: 980px)").addEventListener("change", event => {
+  if (!event.matches && menu?.classList.contains("is-open")) closeMenu();
+});
 
 menuButton?.addEventListener("click", openMenu);
 menuClose?.addEventListener("click", closeMenu);
@@ -182,7 +188,7 @@ form?.addEventListener("submit", async (event) => {
   const formData = new FormData(form);
   const payload = {
     name: (formData.get("name") || "").toString().trim(),
-    contact: (formData.get("contact") || "").toString().trim(),
+    email: (formData.get("email") || "").toString().trim(),
     type: (formData.get("type") || "").toString().trim(),
     message: (formData.get("message") || "").toString().trim(),
   };
@@ -196,7 +202,7 @@ form?.addEventListener("submit", async (event) => {
   if (formNote) formNote.textContent = "Sending your project brief…";
 
   try {
-    const response = await fetch(`https://formsubmit.co/ajax/${formEmail}`, {
+    const response = await fetch(form.action.replace("formsubmit.co/", "formsubmit.co/ajax/"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

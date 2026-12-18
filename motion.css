@@ -551,3 +551,25 @@
     transform: none !important;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    width: 100%;
+  }
+
+  .marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .marquee-track[aria-hidden="true"] {
+    display: none;
+  }
+
+  .marquee span {
+    font-size: clamp(1rem, 3vw, 2rem);
+    min-height: 3em;
+    padding-inline: 1em;
+  }
+}
