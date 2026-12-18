@@ -1,0 +1,41 @@
+---
+import Layout from '../Layout.astro'
+import {services,projects,articles} from '../content'
+---
+<Layout title="Web design, development & AI automation">
+<div class="wrap">
+<section class="hero">
+<div class="copy">
+<div class="label"><i></i> Independent digital studio</div>
+<h1>We design.<br/>We develop.<br/>We <em>automate.</em></h1>
+<p>We build websites, online stores and AI workflows for businesses ready to grow.</p>
+<div class="actions"><a class="btn lime" href="/contact/">Start a project <span>↗</span></a><a class="text" href="#work">View work ↓</a></div>
+</div>
+<figure><img fetchpriority="high" srcset="/sculpture-small.webp 640w, /sculpture.webp 1254w" sizes="(max-width: 800px) min(80vw, 430px), 40vw" src="/sculpture.webp" width="1024" height="1024" alt="Sculptural Sitessy S in layered chrome with a lime stripe"/>
+<button class="spin" hidden>⟳ &nbsp; Explore in 3D</button></figure>
+</section>
+<section id="work">
+<div class="heading"><h2>Selected <em>work</em></h2><small>Concept collection &nbsp; / &nbsp; 01–02</small></div>
+<div class="pair">{projects.map(([name,slug,industry,service,,,,alt])=><a class="project" href={'/'+slug+'/'}>
+<div class="art"><img src={'/'+slug+'.webp'} loading="lazy" srcset={`/${slug}-small.webp 640w, /${slug}.webp 1672w`} sizes="(max-width: 800px) 86vw, 44vw" width="1600" height="900" alt={alt}/><b>{name}</b></div>
+<h3>{name} <span>↗</span></h3>{industry} · {service} · Concept</a>)}</div>
+</section></div>
+<section class="dark" id="services"><div class="wrap split"><div><small>01 / Capabilities</small><h2>Our <em>services</em></h2></div>
+<div>{services.map(([name,slug],i)=><a class="row" href={'/'+slug+'/'}><small>0{i+1}</small>{name}<span>↗</span></a>)}</div></div></section>
+<div class="wrap">
+<section class="split" id="studio"><div><small>02 / Studio</small><h2>Inside <em>Sitessy</em></h2></div><div><h3>Based in India, we bring design, development and automation together.</h3>
+<p>We follow the customer journey beyond the screen. When someone fills out a form, we also design how that request reaches your team and what happens next.</p>
+{['Discovery|We agree on the audience, the main action and how to measure it.','Design|We map the content and test a clickable prototype with you.','Development|We build responsive pages and connect your existing tools.','Launch & support|We check mobile layouts, forms and analytics, then walk your team through the site.'].map(s=><details><summary>{s.split('|')[0]}</summary><p>{s.split('|')[1]}</p></details>)}</div></section>
+<section id="insights"><h2>Studio <em>insights</em></h2>{articles.map(([title,slug])=><a class="row" href={'/'+slug+'/'}>{title}<span>↗</span></a>)}</section>
+</div>
+<script>
+const button=document.querySelector<HTMLButtonElement>('.spin')!
+if(document.createElement('canvas').getContext('webgl2')){
+button.hidden=false
+button.onclick=async()=>{
+button.disabled=true
+try{const {start}=await import('../model');start(button)}catch{button.hidden=true}
+button.disabled=false
+}}
+</script>
+</Layout>

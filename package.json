@@ -1,0 +1,28 @@
+{
+  "name": "sitessy-netlify-main",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sitessysol/sitessy-netlify.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/sitessysol/sitessy-netlify/issues"
+  },
+  "homepage": "https://github.com/sitessysol/sitessy-netlify#readme",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "astro": "^7.5.2",
+    "three": "^0.187.0"
+  }
+}

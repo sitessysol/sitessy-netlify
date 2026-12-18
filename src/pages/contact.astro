@@ -1,0 +1,42 @@
+---
+import Layout from '../Layout.astro'
+import {services} from '../content'
+---
+<Layout title="Start a project">
+<section class="wrap split"><div><small>Project inquiry</small><h2>Let’s <em>talk.</em></h2>
+<p>Tell us what you need. We’ll review the scope, timing and integrations before quoting.</p>
+<a class="text" href="mailto:sitessysol@gmail.com">sitessysol@gmail.com ↗</a>
+{['6369714369','9442507005','9361868791'].map(n=><p><a href={'tel:+91'+n}>+91 {n}</a></p>)}
+</div>
+<form method="post" action="https://formsubmit.co/sitessysol@gmail.com">
+<label>What do you need?<select name="service" required><option value="">Choose a service</option>{services.map(([name,slug])=><option data-slug={slug}>{name}</option>)}<option>Help me decide</option></select></label>
+<output aria-live="polite"></output>
+<label>Your name<input name="name" required autocomplete="name"/></label>
+<label>Email address<input name="email" required type="email" autocomplete="email"/></label>
+<label>Project brief<textarea name="message" required rows="5" placeholder="What should change for your customers? Include any deadlines or budget constraints."></textarea></label>
+<p>FormSubmit processes your details so we can reply. <a class="text" href="/privacy/">Privacy</a></p>
+<button class="btn lime">Send project brief ↗</button>
+<p role="status"></p>
+</form></section>
+<script>
+const select=document.querySelector('select')!
+const slug=new URLSearchParams(location.search).get('service')
+if(slug)select.selectedIndex=Math.max(0,Array.from(select.options).findIndex(o=>o.dataset.slug===slug))
+const tips=['','Page count, content writing and CMS needs affect the quote.','Tell us your product count, payment methods and shipping regions.','How many screens and user roles do you need?','List where the identity will appear, from packaging to social profiles.','Share your site address and target regions.','Which tools need to exchange data, and how often?','Tell us the problem you want to solve.']
+function update(){document.querySelector('output')!.textContent=tips[select.selectedIndex]}
+select.onchange=update;update()
+const form=document.querySelector('form')!
+form.onsubmit=async e=>{
+ e.preventDefault()
+ const button=form.querySelector('button')!,status=form.querySelector('[role=status]')!
+ if(button.disabled)return
+ button.disabled=true;status.textContent='Sending…'
+ try{
+ const response=await fetch(form.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{method:'POST',headers:{Accept:'application/json'},body:new FormData(form),signal:AbortSignal.timeout(15000)})
+ if(!response.ok||String((await response.json()).success)!=='true')throw Error()
+ status.textContent='FormSubmit accepted your brief. Thank you!'
+ form.reset();update()
+ }catch{status.textContent='Delivery could not be confirmed. Your details are still here. Please email sitessysol@gmail.com directly.'}
+ finally{button.disabled=false}
+}
+</script></Layout>
