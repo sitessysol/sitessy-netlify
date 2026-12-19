@@ -1,6 +1,6 @@
 import * as T from "three";
 export function start(button: HTMLButtonElement) {
-  const fig = button.parentElement!;
+  const fig = button.closest("figure")!;
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
   const canvas = renderer.domElement;
   renderer.setSize(900, 900, false);

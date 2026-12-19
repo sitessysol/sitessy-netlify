@@ -9,6 +9,14 @@ export function getStaticPaths() {
 }
 const { data } = Astro.props;
 const [name, slug, a, b, c, d, e, alt] = data;
+const artwork = {
+  "web-development": 4,
+  ecommerce: 5,
+  "product-design": 4,
+  branding: 5,
+  seo: 6,
+  automation: 6,
+};
 const service = services.some((s) => s[1] === slug);
 ---
 
@@ -35,6 +43,13 @@ const service = services.some((s) => s[1] === slug);
       </>
     ) : service ? (
       <>
+        <img
+          class="service-art"
+          alt=""
+          width="310"
+          height="465"
+          src={"/studio/" + artwork[slug as keyof typeof artwork] + ".webp"}
+        />
         <div class="lead">{a}</div>
         <p data-copy={name}>{b}</p>
         <h3>What’s included</h3>

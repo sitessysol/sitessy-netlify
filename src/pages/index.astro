@@ -1,48 +1,83 @@
 ---
 import { work, defaults } from "../editor";
+import "../home.css";
 import Layout from "../Layout.astro";
 import { services, projects, articles } from "../content";
 ---
 
 <Layout title="Web design, development & AI automation">
+  <div class="reading" aria-hidden="true"></div>
   <div class="wrap">
-    <section class="hero">
-      <div class="copy">
-        <div class="label">
-          <i></i> Independent digital studio
-        </div>
+    <section class="launch" id="home">
+      <div class="intro">
+        <small class="kicker">{"{ creative web studio }"}</small>
         <h1>
-          We design.
-          <br />
-          We develop.
-          <br />
-          We <em>automate.</em>
+          <span>We turn ideas into</span> <span>websites, brands,</span>{" "}
+          <em>automations,</em> <span>and digital growth.</span>
         </h1>
-        <p data-copy="Introduction">{defaults.Introduction}</p>
-        <div class="actions">
-          <a class="btn lime" href="/contact/">
-            Start a project <span>↗</span>
+        <div class="launch-links">
+          <a href="#work" class="btn black">
+            View work <span>↓</span>
           </a>
-          <a class="text" href="#work">
-            View work ↓
+          <a href="/contact/" class="btn outline">
+            Get a quote <span>↗</span>
           </a>
         </div>
       </div>
-      <figure>
+      <figure class="scene">
+        <div class="universe" aria-hidden="true">
+          <div class="planet"></div>
+          <div class="orbit outer"></div>
+          <div class="orbit inner"></div>
+          <div class="orbit line"></div>
+          <div class="trail"></div>
+          {Array.from({ length: 12 }, (_, i) => (
+            <span
+              class="particle"
+              style={"--n:" + i + ";--angle:" + i * 137.5 + "deg"}
+            ></span>
+          ))}
+        </div>
         <img
+          src="/studio/logo.jpg"
+          width="512"
+          height="512"
+          alt="Sitessy"
           fetchpriority="high"
-          srcset="/sculpture-small.webp 640w, /sculpture.webp 1254w"
-          sizes="(max-width: 800px) min(80vw, 430px), 40vw"
-          src="/sculpture.webp"
-          width="1024"
-          height="1024"
-          alt="Sculptural Sitessy S in layered chrome with a lime stripe"
         />
-        <button class="spin" hidden>
-          ⟳ &nbsp; Explore in 3D
-        </button>
+        {["Fast", "Secure", "Scalable"].map((label, i) => (
+          <small class={"tag t" + i}>{label}</small>
+        ))}
+        <div class="scene-tools">
+          <button class="spin" hidden>
+            ⟳ Explore in 3D
+          </button>
+          <button class="pause" hidden>
+            Ⅱ Pause motion
+          </button>
+        </div>
       </figure>
     </section>
+    <div class="meta">
+      {["Modern websites", "AI automations", "Brand systems", "E-commerce"].map(
+        (label) => (
+          <small>{label}</small>
+        ),
+      )}
+    </div>
+  </div>
+  <section class="dark statement" id="studio">
+    <div class="wrap">
+      <small>{"{ about Sitessy }"}</small>
+      <h2 data-copy="Introduction">{defaults.Introduction}</h2>
+      <div class="chips">
+        {services.map(([name, slug]) => (
+          <a href={"/" + slug + "/"}>{name}</a>
+        ))}
+      </div>
+    </div>
+  </section>
+  <div class="wrap">
     <section id="work">
       <div class="heading">
         <h2>
@@ -110,11 +145,69 @@ import { services, projects, articles } from "../content";
     </div>
   </section>
   <div class="wrap">
-    <section class="split" id="studio">
+    <section id="start">
+      <small class="kicker">{"{ start a project }"}</small>
+      <h2>
+        Where do we <em>start?</em>
+      </h2>
+      <div class="paths">
+        {[
+          [
+            "Launch a new website",
+            "Plan the pages, design the experience and launch your website.",
+            "web-development",
+          ],
+          [
+            "Refresh your brand",
+            "Update your identity and bring it to life across your site.",
+            "branding",
+          ],
+          [
+            "Automate a workflow",
+            "Connect forms, leads and follow-ups across the tools you use.",
+            "automation",
+          ],
+        ].map(([name, desc, slug], i) => (
+          <a href={"/contact/?service=" + slug}>
+            <small>0{i + 1} / 03</small>
+            <img
+              src={"/studio/" + (i + 1) + ".webp"}
+              alt=""
+              loading="lazy"
+              width="460"
+              height="315"
+            />
+            <h3>{name} ↗</h3>
+            <p>{desc}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+  <div class="ticker">
+    <div>
+      {[0, 1].map((i) => (
+        <div aria-hidden={i === 1 ? "true" : undefined}>
+          {[
+            "Startups",
+            "E-commerce",
+            "Hospitality",
+            "Retail",
+            "Local business",
+            "Technology",
+          ].map((name) => (
+            <span>{name}</span>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="wrap">
+    <section class="split" id="process">
       <div>
-        <small>02 / Studio</small>
+        <small>02 / How we work</small>
         <h2>
-          Inside <em>Sitessy</em>
+          Our <em>process</em>
         </h2>
       </div>
       <div>
@@ -152,6 +245,8 @@ import { services, projects, articles } from "../content";
     </section>
   </div>
   <script>
+    import "../movement";
+
     const button = document.querySelector<HTMLButtonElement>(".spin")!;
     if (document.createElement("canvas").getContext("webgl2")) {
       button.hidden = false;
