@@ -3,16 +3,19 @@ import Layout from "../Layout.astro";
 import { services } from "../content";
 ---
 
-<Layout title="Start a project">
+<Layout
+  title="Contact and Book a Consultation"
+  description="Talk to Sitessy about a website, online store, brand identity or AI workflow. Send your project brief or choose a 30-minute phone consultation."
+>
   <section class="wrap split">
     <div>
       <small>Project inquiry</small>
-      <h2>
+      <h1 class="contact-title">
         Let’s <em>talk.</em>
-      </h2>
+      </h1>
       <p>
-        Tell us what you need. We’ll review the scope, timing and integrations
-        before quoting.
+        Tell Sitessy what you need. We’ll review the scope, timing and
+        integrations before quoting.
       </p>
       <a class="text" href="mailto:sitessysol@gmail.com">
         sitessysol@gmail.com ↗
@@ -165,3 +168,10 @@ import { services } from "../content";
     };
   </script>
 </Layout>
+
+<style>
+  .contact-title {
+    font-size: clamp(50px, 5.8vw, 96px);
+    margin: 25px 0 0.6em;
+  }
+</style>

@@ -2,9 +2,12 @@
 import "@fontsource/playfair-display/latin-600-italic.css";
 import "@fontsource/dm-mono/latin-500.css";
 import "./style.css";
+import Seo from "./Seo.astro";
 import Chat from "./Chat.astro";
 const {
   title,
+  kind,
+  image,
   description = "Sitessy is an independent digital studio in India building websites, e-commerce experiences and AI workflows.",
 } = Astro.props;
 ---
@@ -14,19 +17,7 @@ const {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    {Astro.url.pathname.startsWith("/admin") && (
-      <meta name="robots" content="noindex,nofollow" />
-    )}
-    <title>{title} · Sitessy</title>
-    <meta name="description" content={description} />
-    <link
-      rel="canonical"
-      href={new URL(Astro.url.pathname, "https://sitessy.in")}
-    />
-    <link rel="icon" href="/mark.svg" />
-    <meta property="og:title" content={title + " · Sitessy"} />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content="https://sitessy.in/studio/logo.jpg" />
+    <Seo {title} {kind} {description} {image} />
   </head>
   <body>
     <a class="skip" href="#main">
@@ -131,6 +122,7 @@ const {
           <a href="tel:+916369714360">+91 6369714360</a>
           <a href="https://www.instagram.com/sitessysol">Instagram ↗</a>
           <a href="https://www.linkedin.com/in/sitessy-sol">LinkedIn ↗</a>
+          <a href="/about/">About Sitessy</a>
           <a href="/privacy/">Privacy</a>
           <small>© {new Date().getFullYear()} Sitessy</small>
         </div>

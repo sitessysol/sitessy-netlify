@@ -1,0 +1,76 @@
+---
+import Layout from "../Layout.astro";
+import { work } from "../editor";
+---
+
+<Layout
+  title="About Sitessy, an Independent Web Studio in India"
+  description="Meet Sitessy through our work for The Bees Bake House, Chaapa House and Open Kitchen. See how we plan, build and launch websites for businesses."
+>
+  <article class="wrap about">
+    <a href="/">← Sitessy</a>
+    <h1>
+      About <em>Sitessy</em>
+    </h1>
+    <p class="lead">
+      We’re an independent digital studio in India. We design websites around
+      what your customers need to do next.
+    </p>
+    <p>
+      For a restaurant, that might mean finding the menu on a phone. For an
+      aquarium shop, it could be choosing a fish and asking about availability.
+      Those decisions guide what we put on the page and how we connect it to
+      your team.
+    </p>
+    <h2>Client work</h2>
+    {work.map(([name, repo, , text]) => (
+      <section>
+        <h3>
+          <a href={"https://github.com/Harish-Raja-R/" + repo}>{name} ↗</a>
+        </h3>
+        <p data-copy={name}>{text}</p>
+      </section>
+    ))}
+    <h2>Working with Sitessy</h2>
+    <p>
+      We begin with the main task your visitor should be able to complete. We
+      map the pages, review a prototype with you, then build and test the
+      experience on mobile and desktop.
+    </p>
+    <p>
+      Our <a href="/web-development/">website development</a> and{" "}
+      <a href="/ecommerce/">e-commerce</a> projects can include{" "}
+      <a href="/branding/">brand identity</a>,{" "}
+      <a href="/product-design/">interface design</a>,{" "}
+      <a href="/seo/">search optimization</a> and{" "}
+      <a href="/automation/">workflow automation</a>.
+    </p>
+    <p>
+      To get a quote, share your goals, existing materials and deadline. Our{" "}
+      <a href="/website-brief/">website brief guide</a> can help you prepare.
+    </p>
+    <a class="btn lime" href="/contact/">
+      Contact Sitessy ↗
+    </a>
+  </article>
+</Layout>
+<style>
+  .about {
+    max-width: 960px;
+  }
+  .about h2 {
+    margin: 1.2em 0 0.5em;
+    font-size: clamp(34px, 4vw, 58px);
+  }
+  .about section {
+    border-top: 1px solid var(--line);
+    padding: 24px 0 0;
+  }
+  .about p a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .about p {
+    max-width: 68ch;
+  }
+</style>

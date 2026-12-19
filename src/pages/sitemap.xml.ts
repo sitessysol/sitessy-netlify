@@ -2,6 +2,7 @@ import { projects, services, articles } from "../content";
 export function GET() {
   const paths = [
     "",
+    "about/",
     "contact/",
     "privacy/",
     ...[...projects, ...services, ...articles].map((x) => x[1] + "/"),

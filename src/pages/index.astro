@@ -6,12 +6,15 @@ import Layout from "../Layout.astro";
 import { services, projects, articles } from "../content";
 ---
 
-<Layout title="Web design, development & AI automation">
+<Layout
+  title="Sitessy"
+  description="Sitessy is a web design and development studio in India. Explore our client websites, e-commerce stores, branding and AI automation services."
+>
   <div class="reading" aria-hidden="true"></div>
   <div class="wrap">
     <section class="launch" id="home">
       <div class="intro">
-        <small class="kicker">{"{ creative web studio }"}</small>
+        <small class="kicker">{"{ Sitessy · creative web studio }"}</small>
         <h1>
           <span>We turn ideas into</span> <span>websites, brands,</span>{" "}
           <em>automations,</em> <span>and digital growth.</span>
@@ -210,13 +213,17 @@ import { services, projects, articles } from "../content";
       </div>
       <div>
         <h3>
-          Based in India, we bring design, development and automation together.
+          Sitessy is an independent web design and development studio based in
+          India.
         </h3>
         <p data-copy="Studio">
           We follow the customer journey beyond the screen. When someone fills
           out a form, we also design how that request reaches your team and what
           happens next.
         </p>
+        <a class="text" href="/about/">
+          About Sitessy ↗
+        </a>
         {[
           "Discovery|We agree on the audience, the main action and how to measure it.",
           "Design|We map the content and test a clickable prototype with you.",

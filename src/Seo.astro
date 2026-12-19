@@ -1,0 +1,121 @@
+---
+const { title, description, kind, image = "/studio/logo.jpg" } = Astro.props;
+const root = "https://sitessy.in/";
+const path = Astro.url.pathname;
+const home = path === "/";
+const hidden = path.startsWith("/admin") || path.startsWith("/404");
+const canonical = new URL(path, root).href;
+const headline = home
+  ? "Sitessy | Web Design, Development & AI Automation"
+  : title + " | Sitessy";
+const picture = new URL(image, root).href;
+const org = { "@id": root + "#organization" };
+const site = { "@id": root + "#website" };
+const page = { "@id": canonical + "#page" };
+const graph: Record<string, unknown>[] = [
+  {
+    ...org,
+    "@type": "Organization",
+    name: "Sitessy",
+    url: root,
+    logo: root + "studio/logo.jpg",
+    email: "sitessysol@gmail.com",
+    telephone: "+916369714360",
+    sameAs: [
+      "https://www.instagram.com/sitessysol",
+      "https://www.linkedin.com/in/sitessy-sol",
+    ],
+    description:
+      "Sitessy is an independent digital studio in India offering web development, e-commerce, UI and UX design, branding, SEO and AI automation.",
+  },
+  {
+    ...site,
+    "@type": "WebSite",
+    name: "Sitessy",
+    url: root,
+    publisher: org,
+    inLanguage: "en",
+  },
+  {
+    ...page,
+    "@type":
+      path === "/contact/"
+        ? "ContactPage"
+        : path === "/about/"
+          ? "AboutPage"
+          : "WebPage",
+    url: canonical,
+    name: headline,
+    description,
+    isPartOf: site,
+    inLanguage: "en",
+    primaryImageOfPage: { "@type": "ImageObject", url: picture },
+    ...(home || path === "/about/" ? { about: org } : {}),
+  },
+];
+if (!home)
+  graph.push({
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Sitessy", item: root },
+      { "@type": "ListItem", position: 2, name: title, item: canonical },
+    ],
+  });
+if (kind === "services")
+  graph.push({
+    "@type": "Service",
+    name: title,
+    serviceType: title,
+    description,
+    provider: org,
+    url: canonical,
+    image: picture,
+    mainEntityOfPage: page,
+  });
+if (kind === "articles")
+  graph.push({
+    "@type": "Article",
+    headline: title,
+    description,
+    author: org,
+    publisher: org,
+    image: picture,
+    mainEntityOfPage: page,
+  });
+---
+
+<title>{headline}</title>
+<meta name="description" content={description} />
+<meta
+  name="robots"
+  content={hidden ? "noindex,nofollow" : "max-image-preview:large"}
+/>
+{!hidden && <link rel="canonical" href={canonical} />}
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta property="og:site_name" content="Sitessy" />
+<meta
+  property="og:type"
+  content={kind === "articles" ? "article" : "website"}
+/>
+<meta property="og:url" content={canonical} />
+<meta property="og:title" content={headline} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={picture} />
+<meta
+  name="twitter:card"
+  content={image === "/studio/logo.jpg" ? "summary" : "summary_large_image"}
+/>
+<meta name="twitter:title" content={headline} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={picture} />
+{!hidden && (
+  <script
+    type="application/ld+json"
+    is:inline
+    set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@graph": graph,
+    }).replace(/</g, "\\u003c")}
+  />
+)}
