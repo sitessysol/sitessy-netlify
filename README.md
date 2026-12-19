@@ -1,4 +1,16 @@
-# Sitessy studio
+# Sitessy
+
+[Sitessy](https://sitessy.in/) is an independent web design and development studio in India. We build websites, online stores and AI workflows.
+
+[Visit sitessy.in](https://sitessy.in/) · [About the studio](https://sitessy.in/about/) · [Contact Sitessy](https://sitessy.in/contact/)
+
+## Client case studies
+
+- [The Bees Bake House](https://sitessy.in/work/the-bees-bake-house/) — Bakery launch website
+- [Chaapa House](https://sitessy.in/work/chaapa-house/) — Aquarium catalog with WhatsApp inquiries
+- [Open Kitchen](https://sitessy.in/work/open-kitchen/) — Restaurant menu and location guide for Coonoor
+
+## Local development
 
 Use Node 24, npm ci, then npm run demo. Open http://127.0.0.1:4380/ and /admin/. The demo key is sitessy-local-demo-only-no-live-data. This key works only in the local simulator. Use fictional data. Restarting clears its temporary Postgres database. No email leaves the demo.
 Run npm test for database, booking and notification tests. npm run build generates the static frontend alone. npm run dev is for frontend edits only.
