@@ -5,7 +5,6 @@ import { PGlite } from "@electric-sql/pglite";
 import { handle } from "../server/api.js";
 export const env = {
   ADMIN_TOKEN: "sitessy-local-demo-only-no-live-data",
-  BOOKING_TIMES_IST: "10:00,14:00,16:00",
 };
 export async function database() {
   const db = new PGlite();

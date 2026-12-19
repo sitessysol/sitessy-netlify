@@ -117,3 +117,18 @@ test("delivery updates require signed events", async () => {
   assert.equal((await send(signature)).status, 204);
   assert.equal(values[0], "delivered");
 });
+
+test("weekday calls run every half hour from 09:00 to 22:00 IST", () => {
+  const slots = times({}).map((t) =>
+    new Date(Date.parse(t) + 19800000).toISOString(),
+  );
+  const day = slots.at(-1).slice(0, 10);
+  const starts = slots
+    .filter((t) => t.startsWith(day))
+    .map((t) => t.slice(11, 16));
+  assert.equal(starts.length, 27);
+  assert.deepEqual(starts.slice(0, 2), ["09:00", "09:30"]);
+  assert.equal(starts.at(-1), "22:00");
+  assert(slots.every((t) => ![0, 6].includes(new Date(t).getUTCDay())));
+  assert.deepEqual(times({ BOOKING_TIMES_IST: "" }), []);
+});

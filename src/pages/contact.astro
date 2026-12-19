@@ -17,7 +17,7 @@ import { services } from "../content";
       <a class="text" href="mailto:sitessysol@gmail.com">
         sitessysol@gmail.com ↗
       </a>
-      {["6369714369", "9442507005", "9361868791"].map((n) => (
+      {["6369714360", "9442507005", "9361868791"].map((n) => (
         <p>
           <a href={"tel:+91" + n}>+91 {n}</a>
         </p>
@@ -41,10 +41,14 @@ import { services } from "../content";
       <output aria-live="polite"></output>
       <input name="website" hidden tabindex="-1" autocomplete="off" />
       <label id="booking">
-        Phone consultation (optional)
-        <select name="slot">
+        Phone consultation date (optional)
+        <select id="call-date">
           <option value="">No call needed</option>
         </select>
+      </label>
+      <label hidden>
+        Start time (IST)
+        <select name="slot" disabled></select>
       </label>
       <output id="availability">
         No times listed right now. Email us to arrange a call.
@@ -121,9 +125,10 @@ import { services } from "../content";
         if (!response.ok || !result.ok) {
           if (response.status === 409) {
             id = crypto.randomUUID();
-            form.querySelector<HTMLSelectElement>(
-              "[name=slot]",
-            )!.selectedIndex = 0;
+            if (payload.slot)
+              form
+                .querySelector("[name=slot]")!
+                .dispatchEvent(new Event("unavailable"));
           }
           status.textContent =
             result.error ||
@@ -135,9 +140,19 @@ import { services } from "../content";
           "Request saved · " +
           id.slice(0, 8) +
           (payload.slot
-            ? " · Call +91 63697 14369 on " + slot.selectedOptions[0].text
+            ? " · Call +91 6369714360 on " +
+              new Date(String(payload.slot)).toLocaleString("en-IN", {
+                timeZone: "Asia/Kolkata",
+                weekday: "short",
+                day: "numeric",
+                month: "short",
+                hour: "numeric",
+                minute: "2-digit",
+                hour12: true,
+              }) +
+              " IST"
             : ". Thank you!");
-        if (payload.slot) slot.remove(slot.selectedIndex);
+        if (payload.slot) slot.dispatchEvent(new Event("unavailable"));
         id = crypto.randomUUID();
         form.reset();
         update();

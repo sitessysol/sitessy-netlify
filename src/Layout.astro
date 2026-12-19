@@ -64,25 +64,56 @@ const {
                 const value = content?.[node.dataset.copy!];
                 if (value) node.textContent = value;
               });
-            const select =
+            const day = document.querySelector<HTMLSelectElement>("#call-date");
+            const time =
               document.querySelector<HTMLSelectElement>("[name=slot]");
-            if (select && slots?.length) {
-              for (const t of slots)
-                select.add(
-                  new Option(
-                    new Date(t).toLocaleString("en-IN", {
-                      timeZone: "Asia/Kolkata",
-                      weekday: "short",
-                      day: "numeric",
-                      month: "short",
-                      hour: "numeric",
-                      minute: "2-digit",
-                    }) + " IST",
-                    t,
-                  ),
-                );
+            if (day && time && slots?.length) {
+              const days = new Map<string, string[]>();
+              for (const t of slots) {
+                const label = new Date(t).toLocaleDateString("en-IN", {
+                  timeZone: "Asia/Kolkata",
+                  weekday: "long",
+                  month: "short",
+                  day: "numeric",
+                });
+                if (!days.has(label)) days.set(label, []);
+                days.get(label)!.push(t);
+              }
+              for (const label of days.keys())
+                day.add(new Option(label, label));
+              function showTimes() {
+                time!.replaceChildren(new Option("Choose a start time", ""));
+                const list = days.get(day!.value) || [];
+                for (const t of list) {
+                  const label = new Date(t).toLocaleTimeString("en-US", {
+                    timeZone: "Asia/Kolkata",
+                    hour: "numeric",
+                    minute: "2-digit",
+                    hour12: true,
+                  });
+                  time!.add(new Option(label, t));
+                }
+                time!.required = Boolean(day!.value);
+                time!.disabled = !day!.value;
+                time!.closest("label")!.hidden = !day!.value;
+              }
+              day.onchange = showTimes;
+              day.form!.addEventListener("reset", () =>
+                setTimeout(showTimes, 0),
+              );
+              time.addEventListener("unavailable", () => {
+                const list = days
+                  .get(day.value)!
+                  .filter((t) => t !== time.value);
+                days.set(day.value, list);
+                if (!list.length) {
+                  day.remove(day.selectedIndex);
+                  day.selectedIndex = 0;
+                }
+                showTimes();
+              });
               document.querySelector("#availability")!.textContent =
-                "30 minutes · Call +91 63697 14369 at the booked time.";
+                "Weekdays · 9 AM to 10 PM IST · 30 minutes per call. Book at least 24 hours ahead.";
             }
           })
           .catch(() => {});
@@ -97,7 +128,7 @@ const {
         )}
         <div class="foot">
           <a href="mailto:sitessysol@gmail.com">sitessysol@gmail.com</a>
-          <a href="tel:+916369714369">+91 63697 14369</a>
+          <a href="tel:+916369714360">+91 6369714360</a>
           <a href="https://www.instagram.com/sitessysol">Instagram ↗</a>
           <a href="https://www.linkedin.com/in/sitessy-sol">LinkedIn ↗</a>
           <a href="/privacy/">Privacy</a>

@@ -3,13 +3,19 @@ import { deliver } from "./mail.js";
 import { services } from "../src/content.js";
 import { defaults } from "../src/editor.js";
 const digest = (s) => createHash("sha256").update(s).digest();
+const weekdayStarts = Array.from({ length: 27 }, (_, i) => {
+  const hour = 9 + Math.floor(i / 2);
+  return String(hour).padStart(2, "0") + (i % 2 ? ":30" : ":00");
+});
 export function times(env) {
+  const starts =
+    env.BOOKING_TIMES_IST?.split(",").map((t) => t.trim()) ?? weekdayStarts;
   const result = [];
   const now = Date.now();
   for (let day = 0; day < 15; day++) {
     const date = new Date(now + day * 86400000 + 19800000);
     if ([0, 6].includes(date.getUTCDay())) continue;
-    for (const time of (env.BOOKING_TIMES_IST || "").split(",")) {
+    for (const time of starts) {
       if (!/^([01]\d|2[0-3]):(00|30)$/.test(time)) continue;
       const start = new Date(
         date.toISOString().slice(0, 10) + "T" + time + "+05:30",

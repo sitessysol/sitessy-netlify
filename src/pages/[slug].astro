@@ -2,12 +2,15 @@
 import Layout from "../Layout.astro";
 import { services, projects, articles } from "../content";
 export function getStaticPaths() {
-  return [...services, ...projects, ...articles].map((data) => ({
-    params: { slug: data[1] },
-    props: { data },
-  }));
+  return Object.entries({ services, projects, articles }).flatMap(
+    ([kind, items]) =>
+      items.map((data) => ({
+        params: { slug: data[1] },
+        props: { data, kind },
+      })),
+  );
 }
-const { data } = Astro.props;
+const { data, kind } = Astro.props;
 const [name, slug, a, b, c, d, e, alt] = data;
 const artwork = {
   "web-development": 4,
@@ -17,16 +20,17 @@ const artwork = {
   seo: 6,
   automation: 6,
 };
-const service = services.some((s) => s[1] === slug);
+const service = kind === "services";
+const project = kind === "projects";
 ---
 
-<Layout title={name} description={alt ? c : b}>
+<Layout title={name} description={project ? c : b}>
   <article class="wrap">
-    <a href={alt ? "/#work" : service ? "/#services" : "/#insights"}>
-      ← {alt ? "Selected work" : service ? "Services" : "Insights"}
+    <a href={project ? "/#work" : service ? "/#services" : "/#insights"}>
+      ← {project ? "Selected work" : service ? "Services" : "Insights"}
     </a>
     <h1>{name}</h1>
-    {alt ? (
+    {project ? (
       <>
         <small>
           Concept study / {a} / {b}
@@ -61,11 +65,55 @@ const service = services.some((s) => s[1] === slug);
         </a>
       </>
     ) : (
-      data
-        .slice(2)
-        .map((t, i) =>
-          i % 2 ? <p data-copy={data[i + 1]}>{t}</p> : <h3>{t}</h3>,
-        )
+      <div class="insight">
+        <img
+          src={slug === "website-brief" ? "/studio/1.webp" : "/studio/3.webp"}
+          width="480"
+          height="360"
+          alt=""
+        />
+        <div>
+          {data
+            .slice(2)
+            .map((t, i) =>
+              i % 2 ? <p data-copy={data[i + 1]}>{t}</p> : <h2>{t}</h2>,
+            )}
+        </div>
+      </div>
     )}
   </article>
 </Layout>
+
+<style>
+  .insight {
+    display: grid;
+    grid-template-columns: 1fr 36%;
+    gap: 5%;
+    align-items: start;
+  }
+  .insight img {
+    width: 100%;
+    height: auto;
+    grid-column: 2;
+    grid-row: 1;
+    mix-blend-mode: multiply;
+  }
+  .insight h2 {
+    font-size: clamp(1.7rem, 3vw, 3rem);
+    letter-spacing: -0.045em;
+    margin: 0;
+  }
+  .insight p {
+    margin: 1em 0 2em;
+  }
+  @media (max-width: 800px) {
+    .insight {
+      display: block;
+    }
+    .insight img {
+      display: block;
+      max-width: 340px;
+      margin: 0 auto 30px;
+    }
+  }
+</style>

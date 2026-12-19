@@ -18,7 +18,7 @@ export async function deliver(db, env, transport) {
         new Date(row.slot).toLocaleString("en-IN", {
           timeZone: "Asia/Kolkata",
         }) +
-        " IST. Please call +91 6369714369 at this time."
+        " IST. Please call +91 6369714360 at this time."
       : "";
     const ref = row.ref.slice(0, 8);
     const subject = team
