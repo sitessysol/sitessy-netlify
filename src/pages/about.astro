@@ -1,6 +1,6 @@
 ---
+import { studies } from "../studies";
 import Layout from "../Layout.astro";
-import { work } from "../editor";
 ---
 
 <Layout
@@ -23,10 +23,10 @@ import { work } from "../editor";
       your team.
     </p>
     <h2>Client work</h2>
-    {work.map(([name, repo, , text]) => (
+    {studies.map(({ name, summary: text, slug }) => (
       <section>
         <h3>
-          <a href={"https://github.com/Harish-Raja-R/" + repo}>{name} ↗</a>
+          <a href={"/work/" + slug + "/"}>{name} ↗</a>
         </h3>
         <p data-copy={name}>{text}</p>
       </section>

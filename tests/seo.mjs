@@ -1,4 +1,5 @@
 import { readFileSync, existsSync } from "node:fs";
+import { studies } from "../src/studies.js";
 import assert from "node:assert/strict";
 
 const origin = "https://sitessy.in";
@@ -67,3 +68,18 @@ for (const file of ["admin/index.html", "404.html"])
   assert(read(file).includes("noindex"));
 assert(read("robots.txt").includes("Sitemap: " + origin + "/sitemap.xml"));
 console.log(paths.length + " public pages passed SEO checks");
+
+for (const { slug, repo, service } of studies) {
+  const path = "/work/" + slug + "/";
+  assert(paths.includes(path));
+  const html = read(path.slice(1) + "index.html");
+  assert(html.includes("https://github.com/Harish-Raja-R/" + repo));
+  assert(html.includes('href="/contact/?service=' + service + '"'));
+  assert(html.includes('"@type":"Article"'));
+  for (const file of [
+    "index.html",
+    "about/index.html",
+    service + "/index.html",
+  ])
+    assert(read(file).includes('href="' + path + '"'));
+}

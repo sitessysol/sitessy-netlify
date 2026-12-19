@@ -1,0 +1,118 @@
+---
+import Layout from "../../Layout.astro";
+import { studies } from "../../studies";
+export function getStaticPaths() {
+  return studies.map((study, i) => ({
+    params: { project: study.slug },
+    props: { study, next: studies[(i + 1) % studies.length] },
+  }));
+}
+const { study, next } = Astro.props;
+const {
+  name,
+  repo,
+  industry,
+  title,
+  description,
+  lead,
+  service,
+  serviceName,
+  color,
+  sections,
+} = study;
+---
+
+<Layout {title} {description} kind="case-study" image={"/" + repo + ".webp"}>
+  <article class="wrap study">
+    <a href="/#work">← Selected work</a>
+    <h1>{name}</h1>
+    <div class="story">
+      <div class="identity">
+        <div class="logo" style={{ backgroundColor: color }}>
+          <img src={"/" + repo + ".webp"} alt={name + " logo"} />
+        </div>
+        <small>{industry} / Sitessy</small>
+        <a class="text" href={"https://github.com/Harish-Raja-R/" + repo}>
+          View project on GitHub ↗
+        </a>
+      </div>
+      <div>
+        <p class="lead">{lead}</p>
+        {sections.map(([heading, copy]) => (
+          <div>
+            <h2>{heading}</h2>
+            <p>{copy}</p>
+          </div>
+        ))}
+        <a class="text" href={"/" + service + "/"}>
+          Explore {serviceName.toLowerCase()} ↗
+        </a>
+        <div>
+          <a class="btn lime" href={"/contact/?service=" + service}>
+            Discuss a similar project ↗
+          </a>
+        </div>
+      </div>
+    </div>
+    <a class="row next" href={"/work/" + next.slug + "/"}>
+      Next project · {next.name}
+      <span>↗</span>
+    </a>
+  </article>
+</Layout>
+<style>
+  .story {
+    display: grid;
+    grid-template-columns: 36% 1fr;
+    gap: 8%;
+    align-items: start;
+  }
+  .identity {
+    display: grid;
+    justify-items: start;
+    gap: 18px;
+    position: sticky;
+    top: 35px;
+  }
+  .logo {
+    width: 100%;
+    aspect-ratio: 1.25;
+    display: grid;
+    place-items: center;
+  }
+  .logo img {
+    width: 73%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .study h2 {
+    font-size: clamp(26px, 2.5vw, 40px);
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+    margin: 1.3em 0 0.4em;
+  }
+  .study .lead {
+    margin: 0;
+    color: var(--ink);
+  }
+  .next {
+    margin-top: 70px;
+  }
+  @media (max-width: 800px) {
+    .story {
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+    .identity {
+      width: 100%;
+      position: static;
+    }
+    .logo {
+      max-width: 440px;
+    }
+    .study h1 {
+      font-size: 12vw;
+    }
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import { pageDetails } from "../pageDetails";
+import { studies } from "../studies";
 import Artwork from "../Artwork.astro";
 import Layout from "../Layout.astro";
 import { services, projects, articles } from "../content";
@@ -18,6 +19,7 @@ const [title, description, question, answer, related, linkText] =
   pageDetails[slug];
 const service = kind === "services";
 const project = kind === "projects";
+const examples = studies.filter((study) => study.service === slug);
 ---
 
 <Layout
@@ -71,6 +73,17 @@ const project = kind === "projects";
               i % 2 ? <p data-copy={data[i + 1]}>{t}</p> : <h2>{t}</h2>,
             )}
         </div>
+      </div>
+    )}
+    {examples.length > 0 && (
+      <div>
+        <h2 class="subhead">Client projects</h2>
+        {examples.map((study) => (
+          <a class="row" href={"/work/" + study.slug + "/"}>
+            {study.name}
+            <span>↗</span>
+          </a>
+        ))}
       </div>
     )}
     {related && (

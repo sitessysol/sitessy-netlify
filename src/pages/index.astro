@@ -1,7 +1,8 @@
 ---
-import { work, defaults } from "../editor";
+import { defaults } from "../editor";
 import "../home.css";
 import Artwork from "../Artwork.astro";
+import { studies } from "../studies";
 import Layout from "../Layout.astro";
 import { services, projects, articles } from "../content";
 ---
@@ -90,15 +91,15 @@ import { services, projects, articles } from "../content";
         <small>Client projects / 01–03</small>
       </div>
       <div class="work-grid">
-        {work.map(([name, repo, industry, description]) => (
-          <a href={"https://github.com/Harish-Raja-R/" + repo}>
+        {studies.map(({ name, repo, industry, summary: description, slug }) => (
+          <a href={"/work/" + slug + "/"}>
             <div class="poster">
               <img loading="lazy" src={`/${repo}.webp`} alt={name} />
             </div>
             <small>{industry}</small>
             <h3>{name} ↗</h3>
             <p data-copy={name}>{description}</p>
-            <span class="text">View repository ↗</span>
+            <span class="text">Read case study ↗</span>
           </a>
         ))}
       </div>

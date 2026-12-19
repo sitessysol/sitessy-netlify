@@ -72,7 +72,7 @@ if (kind === "services")
     image: picture,
     mainEntityOfPage: page,
   });
-if (kind === "articles")
+if (kind === "articles" || kind === "case-study")
   graph.push({
     "@type": "Article",
     headline: title,
@@ -96,7 +96,7 @@ if (kind === "articles")
 <meta property="og:site_name" content="Sitessy" />
 <meta
   property="og:type"
-  content={kind === "articles" ? "article" : "website"}
+  content={kind === "articles" || kind === "case-study" ? "article" : "website"}
 />
 <meta property="og:url" content={canonical} />
 <meta property="og:title" content={headline} />
