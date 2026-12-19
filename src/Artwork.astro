@@ -1,0 +1,45 @@
+---
+interface Props {
+  name: string;
+  placement: "card" | "service" | "article";
+}
+const { name, placement } = Astro.props;
+const base = "/illustrations/" + name;
+const widths = {
+  card: "(max-width: 800px) min(85vw, 340px), min(27vw, 440px)",
+  service: "(max-width: 800px) min(88vw, 380px), min(36vw, 590px)",
+  article: "(max-width: 800px) min(88vw, 340px), min(32vw, 530px)",
+};
+---
+
+<img
+  class:list={["studio-art", placement + "-art"]}
+  src={base + ".webp"}
+  srcset={base + "-small.webp 480w, " + base + ".webp 960w"}
+  sizes={widths[placement]}
+  alt=""
+  width="960"
+  height="720"
+  loading={placement === "card" ? "lazy" : "eager"}
+  decoding="async"
+/>
+<style>
+  .studio-art {
+    display: block;
+    aspect-ratio: 4/3;
+    height: auto;
+    width: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 10px rgb(30 30 18 / 0.08));
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .service-art,
+    .article-art {
+      transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+    .service-art:hover,
+    .article-art:hover {
+      transform: translateY(-6px) rotate(-1deg);
+    }
+  }
+</style>

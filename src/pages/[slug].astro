@@ -1,4 +1,5 @@
 ---
+import Artwork from "../Artwork.astro";
 import Layout from "../Layout.astro";
 import { services, projects, articles } from "../content";
 export function getStaticPaths() {
@@ -12,14 +13,6 @@ export function getStaticPaths() {
 }
 const { data, kind } = Astro.props;
 const [name, slug, a, b, c, d, e, alt] = data;
-const artwork = {
-  "web-development": 4,
-  ecommerce: 5,
-  "product-design": 4,
-  branding: 5,
-  seo: 6,
-  automation: 6,
-};
 const service = kind === "services";
 const project = kind === "projects";
 ---
@@ -46,32 +39,23 @@ const project = kind === "projects";
         </a>
       </>
     ) : service ? (
-      <>
-        <img
-          class="service-art"
-          alt=""
-          width="310"
-          height="465"
-          src={"/studio/" + artwork[slug as keyof typeof artwork] + ".webp"}
-        />
-        <div class="lead">{a}</div>
-        <p data-copy={name}>{b}</p>
-        <h3>What’s included</h3>
-        {c.split("|").map((t) => (
-          <div class="row">{t}</div>
-        ))}
-        <a class="btn lime" href={"/contact/?service=" + slug}>
-          Request a quote ↗
-        </a>
-      </>
+      <div class="service-view">
+        <Artwork name={slug} placement="service" />
+        <div>
+          <div class="lead">{a}</div>
+          <p data-copy={name}>{b}</p>
+          <h3>What’s included</h3>
+          {c.split("|").map((t) => (
+            <div class="row">{t}</div>
+          ))}
+          <a class="btn lime" href={"/contact/?service=" + slug}>
+            Request a quote ↗
+          </a>
+        </div>
+      </div>
     ) : (
       <div class="insight">
-        <img
-          src={slug === "website-brief" ? "/studio/1.webp" : "/studio/3.webp"}
-          width="480"
-          height="360"
-          alt=""
-        />
+        <Artwork name={slug} placement="article" />
         <div>
           {data
             .slice(2)
@@ -91,12 +75,18 @@ const project = kind === "projects";
     gap: 5%;
     align-items: start;
   }
-  .insight img {
+  .service-view {
+    display: grid;
+    grid-template-columns: 54% 41%;
+    gap: 5%;
+    align-items: start;
+  }
+  .service-view :global(.service-art),
+  .insight :global(.article-art) {
     width: 100%;
     height: auto;
     grid-column: 2;
     grid-row: 1;
-    mix-blend-mode: multiply;
   }
   .insight h2 {
     font-size: clamp(1.7rem, 3vw, 3rem);
@@ -107,10 +97,12 @@ const project = kind === "projects";
     margin: 1em 0 2em;
   }
   @media (max-width: 800px) {
+    .service-view,
     .insight {
       display: block;
     }
-    .insight img {
+    .service-view :global(.service-art),
+    .insight :global(.article-art) {
       display: block;
       max-width: 340px;
       margin: 0 auto 30px;

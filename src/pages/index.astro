@@ -1,6 +1,7 @@
 ---
 import { work, defaults } from "../editor";
 import "../home.css";
+import Artwork from "../Artwork.astro";
 import Layout from "../Layout.astro";
 import { services, projects, articles } from "../content";
 ---
@@ -156,27 +157,24 @@ import { services, projects, articles } from "../content";
             "Launch a new website",
             "Plan the pages, design the experience and launch your website.",
             "web-development",
+            "launch",
           ],
           [
             "Refresh your brand",
             "Update your identity and bring it to life across your site.",
             "branding",
+            "refresh",
           ],
           [
             "Automate a workflow",
             "Connect forms, leads and follow-ups across the tools you use.",
             "automation",
+            "workflow",
           ],
-        ].map(([name, desc, slug], i) => (
+        ].map(([name, desc, slug, illustration], i) => (
           <a href={"/contact/?service=" + slug}>
             <small>0{i + 1} / 03</small>
-            <img
-              src={"/studio/" + (i + 1) + ".webp"}
-              alt=""
-              loading="lazy"
-              width="460"
-              height="315"
-            />
+            <Artwork name={illustration} placement="card" />
             <h3>{name} ↗</h3>
             <p>{desc}</p>
           </a>

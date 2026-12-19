@@ -301,20 +301,16 @@
   transition: background 0.35s;
 }
 .paths img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1.36;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-  margin-bottom: 20px;
+  margin: 8px auto 24px;
   transition: transform 0.5s;
 }
 .paths a:hover {
   background: #ecffb0;
 }
-.paths a:hover img {
-  transform: translateY(-6px) scale(1.035);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .paths a:is(:hover, :focus-visible) img {
+    transform: translateY(-6px) scale(1.035);
+  }
 }
 .paths h3 {
   font-size: clamp(24px, 2.25vw, 40px);
