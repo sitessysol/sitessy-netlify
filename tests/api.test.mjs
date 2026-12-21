@@ -3,78 +3,119 @@ import { handle, times } from "../server/api.js";
 import { deliver } from "../server/mail.js";
 import assert from "node:assert/strict";
 import test from "node:test";
-test("lead, booking conflict, CMS, notifications and cancellation", async () => {
-  const db = await database();
-  const run = async (op, data, token = env.ADMIN_TOKEN) =>
-    handle(
-      new Request("https://example.org/?op=" + op, {
-        method: data ? "POST" : "GET",
-        headers: {
-          "content-type": "application/json",
-          authorization: "Bearer " + token,
-        },
-        body: JSON.stringify(data),
-      }),
-      db,
-      env,
-      () => {},
-    );
-  const lead = {
-    name: "QA",
-    message: "test",
-    email: "qa@example.org",
-    service: "Help me decide",
-    slot: times(env)[0],
-    id: crypto.randomUUID(),
-  };
-  assert.equal((await run("dashboard", {}, "wrong")).status, 401);
-  assert.equal((await run("inquire", { ...lead, email: "bad" })).status, 400);
-  assert.equal((await run("inquire", lead)).status, 200);
-  assert.equal((await run("inquire", lead)).status, 200);
-  assert.equal(
-    (await run("inquire", { ...lead, id: crypto.randomUUID() })).status,
-    409,
-  );
-  assert.equal(
-    (await run("inquire", { ...lead, id: crypto.randomUUID(), slot: "" }))
-      .status,
-    200,
-  );
-  const sent = [];
-  const send = () =>
-    deliver(
-      db,
-      { MAIL_FROM: "test", RESEND_API_KEY: "test" },
-      {
-        send: async (msg) => {
-          sent.push(msg);
-          return sent.length === 1 ? { error: true } : { data: { id: "mock" } };
-        },
-      },
-    );
-  await send();
-  await db.query("update mail set next_try=now()");
-  await send();
-  assert.equal(sent.length, 5);
-  assert.equal(sent[0].to, "sitessysol@gmail.com");
-  assert.equal(sent[1].to, lead.email);
-  await run("publish", { key: "Studio", body: "Updated" });
-  const read = async () => (await run("public")).json();
-  assert.equal((await read()).content.Studio, "Updated");
-  assert(!(await read()).slots.includes(lead.slot));
-  await run("edit", { id: lead.id, stage: "Won", notes: "private" });
-  assert(!JSON.stringify(await read()).includes("private"));
-  assert(
-    (await (await run("dashboard", {})).json()).leads.some(
-      (l) => l.stage === "Won",
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync } from "node:fs";
+import { database as cloudflare } from "../cloudflare/db.js";
+function sqlite() {
+  const db = new DatabaseSync(":memory:");
+  db.exec(
+    readFileSync(
+      new URL("../cloudflare/migrations/0001_studio.sql", import.meta.url),
+      "utf8",
     ),
   );
-  await run("cancel", { id: lead.id });
-  assert((await read()).slots.includes(lead.slot));
-  await send();
-  assert.match(sent.at(-1).subject, /cancelled/);
-  await db.close();
-});
+  return {
+    ...cloudflare({
+      prepare(sql) {
+        const stmt = db.prepare(sql);
+        return {
+          bind(...params) {
+            return {
+              all: () => ({
+                results: stmt.all(...params),
+                meta: { changes: 1 },
+              }),
+            };
+          },
+          all: () => ({ results: stmt.all() }),
+        };
+      },
+    }),
+    close: () => db.close(),
+  };
+}
+for (const engine of [database, sqlite])
+  test(
+    engine.name +
+      " lead, booking conflict, CMS, notifications and cancellation",
+    async () => {
+      const db = await engine();
+      const run = async (op, data, token = env.ADMIN_TOKEN) =>
+        handle(
+          new Request("https://example.org/?op=" + op, {
+            method: data ? "POST" : "GET",
+            headers: {
+              "content-type": "application/json",
+              authorization: "Bearer " + token,
+            },
+            body: JSON.stringify(data),
+          }),
+          db,
+          env,
+          () => {},
+        );
+      const lead = {
+        name: "QA",
+        message: "test",
+        email: "qa@example.org",
+        service: "Help me decide",
+        slot: times(env)[0],
+        id: crypto.randomUUID(),
+      };
+      assert.equal((await run("dashboard", {}, "wrong")).status, 401);
+      assert.equal(
+        (await run("inquire", { ...lead, email: "bad" })).status,
+        400,
+      );
+      assert.equal((await run("inquire", lead)).status, 200);
+      assert.equal((await run("inquire", lead)).status, 200);
+      assert.equal(
+        (await run("inquire", { ...lead, id: crypto.randomUUID() })).status,
+        409,
+      );
+      assert.equal(
+        (await run("inquire", { ...lead, id: crypto.randomUUID(), slot: "" }))
+          .status,
+        200,
+      );
+      const sent = [];
+      const send = () =>
+        deliver(
+          db,
+          { MAIL_FROM: "test", RESEND_API_KEY: "test" },
+          {
+            send: async (msg) => {
+              sent.push(msg);
+              return sent.length === 1
+                ? { error: true }
+                : { data: { id: "mock" } };
+            },
+          },
+        );
+      await send();
+      await db.query("update mail set next_try=now()");
+      await send();
+      assert.equal(sent.length, 5);
+      assert.equal(sent[0].to, "sitessysol@gmail.com");
+      assert.equal(sent[1].to, lead.email);
+      await run("publish", { key: "Studio", body: "Updated" });
+      const read = async () => (await run("public")).json();
+      assert.equal((await read()).content.Studio, "Updated");
+      assert(!(await read()).slots.includes(lead.slot));
+      await run("edit", { id: lead.id, stage: "Won", notes: "private" });
+      assert(!JSON.stringify(await read()).includes("private"));
+      assert(
+        (await (await run("dashboard", {})).json()).leads.some(
+          (l) => l.stage === "Won",
+        ),
+      );
+      await run("cancel", { id: lead.id });
+      assert((await read()).slots.includes(lead.slot));
+      await send();
+      assert.match(sent.at(-1).subject, /cancelled/);
+      await db.close();
+    },
+  );
 import { receive } from "../netlify/functions/delivery.mjs";
 import { createHmac } from "node:crypto";
 test("delivery updates require signed events", async () => {

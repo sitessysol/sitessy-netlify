@@ -34,6 +34,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
     "prettier": "^3.10.3",
-    "prettier-plugin-astro": "^1.1.2"
+    "prettier-plugin-astro": "^1.1.2",
+    "wrangler": "^4.176.1"
   }
 }

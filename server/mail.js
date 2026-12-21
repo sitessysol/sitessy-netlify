@@ -3,7 +3,9 @@ export async function deliver(db, env, transport) {
   if (!env.RESEND_API_KEY || !env.MAIL_FROM) return;
   const mail = transport ?? new Resend(env.RESEND_API_KEY).emails;
   const inbox = "sitessysol@gmail.com";
-  const { rows } = await db.query(`WITH batch AS (
+  const { rows } = db.claimMail
+    ? await db.claimMail()
+    : await db.query(`WITH batch AS (
  SELECT id FROM mail WHERE provider_id IS NULL AND attempts<6 AND next_try<=now()
  ORDER BY id LIMIT 8 FOR UPDATE SKIP LOCKED)
  UPDATE mail m SET attempts=attempts+1,next_try=now()+interval '5 minutes'*power(2,attempts)

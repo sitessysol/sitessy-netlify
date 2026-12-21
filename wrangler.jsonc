@@ -1,0 +1,37 @@
+{
+  "name": "sitessy",
+  "account_id": "1938c325cf13b40420b7a938d02972bd",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "sitessy.in/*", "zone_name": "sitessy.in" },
+    { "pattern": "www.sitessy.in/*", "zone_name": "sitessy.in" },
+  ],
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sitessy-studio",
+      "database_id": "04f9f127-de1a-4568-a3c2-8eddb7c84d49",
+      "migrations_dir": "cloudflare/migrations",
+    },
+  ],
+  "ratelimits": [
+    {
+      "name": "LIMIT",
+      "namespace_id": "1001",
+      "simple": { "limit": 15, "period": 60 },
+    },
+  ],
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "vars": { "MAIL_FROM": "Sitessy <hello@sitessy.in>" },
+}

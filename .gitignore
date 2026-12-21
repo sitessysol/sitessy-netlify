@@ -5,3 +5,6 @@ dist/
 .env*
 .DS_Store
 review-v2/
+
+.wrangler/
+.dev.vars*
