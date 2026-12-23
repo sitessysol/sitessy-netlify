@@ -1,0 +1,1 @@
+CREATE TABLE chat_usage (day TEXT PRIMARY KEY, requests INTEGER NOT NULL DEFAULT 0);

@@ -3,23 +3,26 @@
     <button aria-label="Close chat" id="dismiss">
       ×
     </button>
-    <strong>Sitessy guide</strong>
-    <p>Choose a topic or ask about a project.</p>
+    <strong class="chat-title"><span aria-hidden="true">✳</span> Sitessy AI</strong>
+    <p>Your digital project starts here.</p>
     <div id="questions">
       {["Services", "Pricing", "Book a call", "Portfolio", "Email"].map((q) => (
         <button>{q}</button>
       ))}
     </div>
-    <div id="answer" role="status"></div>
+    <div id="answer" role="log" aria-live="polite" aria-label="Conversation">
+      <p class="chat-assistant">Hi! I’m Sitessy’s AI assistant. What would you like to build?</p>
+    </div>
     <form id="ask">
       <input
         aria-label="Ask Sitessy"
         placeholder="Type your question"
         required
-        maxlength="180"
+        maxlength="500"
       />
-      <button>Ask ↗</button>
+      <button type="submit" aria-label="Send message">↑</button>
     </form>
+    <small class="chat-note">AI can make mistakes. Avoid sensitive details. <a href="/privacy/">Privacy</a></small>
   </div>
   <button
     id="toggle"
@@ -90,30 +93,67 @@
       "mailto:sitessysol@gmail.com",
     ],
   ] as const;
-  function answer(q: string) {
-    const [, text, label, href] = topics.find(([r]) =>
+  const log = document.querySelector<HTMLElement>("#answer")!;
+  const send = panel.querySelector<HTMLButtonElement>("#ask button")!;
+  const history: {role: "user" | "assistant"; content: string}[] = [];
+  let busy = false;
+  function bubble(text: string, kind: string) {
+    const p = document.createElement("p");
+    p.className = "chat-" + kind;
+    p.textContent = text;
+    log.append(p);
+    log.scrollTop = log.scrollHeight;
+    return p;
+  }
+  async function answer(q: string) {
+    q = q.trim();
+    if (!q || busy) return;
+    busy = true;
+    send.disabled = true;
+    bubble(q, "user");
+    const pending = bubble("Thinking…", "assistant");
+    const [, fallback, label, href] = topics.find(([r]) =>
       r.test(q.toLowerCase()),
     ) || [
       null,
-      "I can help with services, pricing and booking. For other questions, contact our team.",
+      "Tell us a little about your project and our team can help.",
       "Contact Sitessy",
       "/contact/",
     ];
+    let reply: string = fallback;
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({message:q,history:history.slice(-4)}),
+        signal: AbortSignal.timeout(20000),
+      });
+      const result = await response.json();
+      if (response.ok && typeof result.reply === "string") reply = result.reply;
+      else reply = "Our AI assistant is temporarily unavailable. " + fallback;
+    } catch {
+      reply = "Our AI assistant is temporarily unavailable. " + fallback;
+    }
+    pending.textContent = reply;
+    history.push({role:"user",content:q}, {role:"assistant",content:reply});
+    if (history.length > 8) history.splice(0, history.length-8);
     const a = document.createElement("a");
     a.href = href;
     a.textContent = label + " ↗";
-    a.className = "text";
+    a.className = "chat-link";
     a.onclick = () => open(false);
-    document
-      .querySelector("#answer")!
-      .replaceChildren(text, document.createElement("br"), a);
+    pending.append(document.createElement("br"), a);
+    log.scrollTop = log.scrollHeight;
+    busy = false;
+    send.disabled = false;
+    if (!panel.hidden) input.focus({preventScroll:true});
   }
-  panel
-    .querySelectorAll("#questions button")
-    .forEach((b) => b.addEventListener("click", () => answer(b.textContent!)));
+  panel.querySelectorAll("#questions button").forEach((b) =>
+    b.addEventListener("click", () => void answer(b.textContent!)));
   panel.querySelector("form")!.onsubmit = (e) => {
     e.preventDefault();
-    answer(input.value);
+    if (busy) return;
+    void answer(input.value);
     input.value = "";
   };
 </script>

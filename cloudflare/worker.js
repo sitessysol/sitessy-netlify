@@ -1,6 +1,7 @@
 import { database } from "./db.js";
 import { handle } from "../server/api.js";
 import { receive } from "../server/delivery.js";
+import { chat } from "./chat.js";
 import { deliver } from "../server/mail.js";
 export default {
   async fetch(req, env, ctx) {
@@ -10,6 +11,7 @@ export default {
       return Response.redirect(url.href, 308);
     }
     try {
+      if (url.pathname === "/api/chat") return await chat(req, env);
       if (url.pathname === "/.netlify/functions/delivery")
         return await receive(req, env, database(env.DB));
       if (url.pathname === "/.netlify/functions/studio") {

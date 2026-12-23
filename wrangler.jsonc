@@ -25,7 +25,13 @@
       "migrations_dir": "cloudflare/migrations",
     },
   ],
+  "ai": { "binding": "AI" },
   "ratelimits": [
+    {
+      "name": "CHAT_LIMIT",
+      "namespace_id": "1002",
+      "simple": { "limit": 6, "period": 60 },
+    },
     {
       "name": "LIMIT",
       "namespace_id": "1001",
